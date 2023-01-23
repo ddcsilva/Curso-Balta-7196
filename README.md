@@ -1,29 +1,46 @@
 # Em dia
 
-Uma agenda de tarefas com dois clientes, Angular e Flutter, que usam a mesma API em ASP.NET Core. Crie uma tarefa no navegador, marque-a como concluída pelo celular e atualize a lista no navegador para ver o resultado.
+Projeto de portfólio desenvolvido a partir dos cursos **Todo App**, de André Baltieri no balta.io. O [projeto oficial 7199](https://github.com/balta-io/7199) reúne os três cursos de API, web e mobile.
+
+O Em dia é uma agenda de tarefas com dois clientes, Angular e Flutter, que compartilham uma API em ASP.NET Core. Para experimentar, crie uma tarefa no navegador, marque-a como concluída no celular e clique em **Atualizar** no navegador.
 
 <table>
 <tr><th>Angular</th><th>Flutter no Android</th></tr>
 <tr><td width="73%"><img src="docs/angular.png" alt="Lista de quatro tarefas, com duas concluídas e formulário para adicionar uma tarefa"></td><td><img src="docs/android.png" alt="As mesmas quatro tarefas no emulador Android"></td></tr>
 </table>
 
-## Origem e evolução
+## Do curso à versão de portfólio
 
-Releitura do [Todo App 7199](https://github.com/balta-io/7199), de André Baltieri, do balta.io. Implementei a API original em janeiro de 2023 e a modernizei em dezembro de 2026. Os clientes foram reimplementados a partir dos fluxos dos módulos oficiais, com uma nova interface e o contrato em português da minha API.
+Desenvolvi a API original nos dias 22 e 23 de janeiro de 2023, durante o curso 7196. Os commits deste repositório usam 23 de janeiro de 2023 como data de referência desse estudo.
 
-| Módulo do curso | Implementação neste projeto |
-| --- | --- |
-| [7196 · API](https://github.com/balta-io/7196) | [ASP.NET Core 10 e EF Core](api) com SQLite, comandos e consultas separados, validação e repositório por usuário |
-| [7197 · Web](https://github.com/balta-io/7197) | [Angular 21](web) com componentes standalone, signals, HttpClient e Vitest |
-| [7198 · Mobile](https://github.com/balta-io/7198) | [Flutter e Dart](mobile) com Material, repositório HTTP e testes de widgets |
+Em dezembro de 2026, migrei a API para .NET 10 e adotei SQLite para facilitar a demonstração local. Reimplementei os fluxos dos clientes web e mobile com uma nova interface e adaptei os dois ao contrato em português da API.
 
-A migração corrigiu dois problemas da primeira versão. Editar um título criava outra tarefa. Reabrir uma tarefa a marcava como concluída novamente. Os [testes do handler](api/Todo.Domain.Tests/HandlerTests/AlterarTarefaTests.cs) cobrem os dois casos e a tentativa de editar uma tarefa de outro usuário.
+| Curso no balta.io | Código do curso | O que usei nesta versão |
+| --- | --- | --- |
+| [API com ASP.NET Core, CQRS e EF Core](https://balta.io/courses/todo-app-api-com-aspnet-core-cqrs-e-ef-core) | [7196](https://github.com/balta-io/7196) | [ASP.NET Core 10 e EF Core](api) com SQLite, separação entre comandos e consultas e filtragem por usuário |
+| [Frontend com Angular 9 e Firebase](https://balta.io/courses/todo-app-frontend-angular-firebase) | [7197](https://github.com/balta-io/7197) | [Angular 21](web) com componentes standalone, signals, HttpClient e Vitest |
+| [Mobile com Flutter, MobX e Firebase](https://balta.io/courses/todo-app-mobile-flutter-mobx-firebase) | [7198](https://github.com/balta-io/7198) | [Flutter e Dart](mobile) com Material, estado local via `setState`, repositório HTTP e testes de widgets |
+
+Também corrigi dois problemas da primeira versão. Editar o título criava uma segunda tarefa e reabrir uma tarefa a mantinha concluída. Os [testes do handler](api/Todo.Domain.Tests/HandlerTests/AlterarTarefaTests.cs) cobrem essas correções e verificam que um usuário não consegue editar a tarefa de outro.
+
+## Possíveis melhorias
+
+As propostas abaixo estão em ordem de prioridade.
+
+1. **Automatizar a verificação no GitHub Actions.** Executar [os testes e builds](verificar.sh) em cada pull request e exibir o resultado no README.
+2. **Testar o login e o isolamento entre contas.** Usar o emulador do Firebase Authentication com duas contas e um banco SQLite temporário. Conferir pela API se cada conta só consegue listar, editar e concluir as próprias tarefas.
+3. **Publicar uma demonstração online.** Oferecer dados de exemplo isolados por visitante e uma forma de reiniciá-los. Manter a conta compartilhada restrita à execução local.
+4. **Sincronizar celular e navegador.** Usar SignalR para refletir as alterações nos dois clientes sem clicar em Atualizar. Recarregar a lista quando a conexão voltar.
+5. **Permitir reagendar tarefas.** Incluir a data na edição e testar os filtros Hoje e Amanhã quando o dispositivo e o servidor estão em fusos diferentes.
+6. **Evoluir o banco com migrações do EF Core.** Substituir `EnsureCreated` por migrações e testar a atualização de uma base SQLite já preenchida, preservando as tarefas existentes.
 
 ## Executar a demonstração
 
-Ambiente usado nos testes em Linux com .NET SDK 10, Node.js 24, npm 11, Flutter 3.50.4, Dart 3.14.4, Bash e Python 3. Na raiz do repositório, execute
+Testei o projeto no Linux com .NET SDK 10, Node.js 24, npm 11, Flutter 3.50.4, Dart 3.14.4, Bash e Python 3. Para clonar e iniciar os serviços, use os comandos abaixo.
 
 ```bash
+git clone https://github.com/ddcsilva/Curso-Balta-7196.git
+cd Curso-Balta-7196
 ./demo.sh
 ```
 
@@ -37,7 +54,7 @@ O perfil local usa uma conta compartilhada, aceita conexões de loopback e grava
 
 ### Android
 
-Com a API em execução e um emulador aberto, execute na pasta `mobile`
+Com a API em execução e um emulador aberto, use os comandos abaixo na pasta `mobile`. Substitua `ID_DO_EMULADOR` pelo identificador exibido por `flutter devices`.
 
 ```bash
 flutter pub get
