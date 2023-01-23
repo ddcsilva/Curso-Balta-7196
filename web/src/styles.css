@@ -1,0 +1,46 @@
+@import '@fontsource-variable/manrope';
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f6f7f3;
+  color: #163632;
+  font:
+    500 16px 'Manrope Variable',
+    sans-serif;
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  min-width: 0;
+}
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  font-weight: 700;
+  border-radius: 10px;
+  min-height: 42px;
+}
+button:not(:disabled):hover {
+  background: #e4eee6;
+}
+button:disabled {
+  cursor: default;
+}
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid #dd8524;
+  outline-offset: 2px;
+}
+svg {
+  width: 19px;
+  height: 19px;
+  flex: none;
+}
