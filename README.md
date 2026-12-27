@@ -1,43 +1,26 @@
 # Em dia
 
-[![Testes e builds da main](https://github.com/ddcsilva/Curso-Balta-7196/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ddcsilva/Curso-Balta-7196/actions/workflows/ci.yml)
+[![Tests and builds on main](https://github.com/ddcsilva/Curso-Balta-7196/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ddcsilva/Curso-Balta-7196/actions/workflows/ci.yml)
 
-Projeto de portfólio desenvolvido a partir dos cursos **Todo App**, de André Baltieri no balta.io. O [projeto oficial 7199](https://github.com/balta-io/7199) reúne os três cursos de API, web e mobile.
+Em dia is a task planner for the browser and Android. Create a task in Angular, mark it complete in Flutter, then click **Atualizar** in the browser to see the change. Both clients use the same ASP.NET Core API.
 
-O Em dia é uma agenda de tarefas com dois clientes, Angular e Flutter, que compartilham uma API em ASP.NET Core. Para experimentar, crie uma tarefa no navegador, marque-a como concluída no celular e clique em **Atualizar** no navegador.
+I built this project from André Baltieri’s [Todo App courses on balta.io](https://github.com/balta-io/7199). The local demo uses SQLite so you can try both clients without setting up SQL Server or a Firebase account.
 
-<table>
-<tr><th>Angular</th><th>Flutter no Android</th></tr>
-<tr><td width="73%"><img src="docs/angular.png" alt="Lista de quatro tarefas, com duas concluídas e formulário para adicionar uma tarefa"></td><td><img src="docs/android.png" alt="As mesmas quatro tarefas no emulador Android"></td></tr>
-</table>
+[Getting started](#getting-started) · [Android](#android) · [HTTP API](#http-api) · [Tests](#tests) · [Course history](#course-history) · [Roadmap](#roadmap)
 
-## Do curso à versão de portfólio
+![Angular task list with two of four tasks complete and a form for adding a task](docs/angular.png)
 
-Desenvolvi a API original nos dias 22 e 23 de janeiro de 2023, durante o curso 7196. O [histórico da API original](https://github.com/ddcsilva/Curso-Balta-7196/commits/3035e3174dfa78e50967393e2f16e699faa26fed/) reúne os 55 commits desse estudo. As senhas locais do SQL Server foram removidas dos arquivos de configuração.
+## Features
 
-Os quatro commits da versão de portfólio usam 23 de janeiro de 2023 como data de referência do curso. Em dezembro de 2026, migrei a API para .NET 10 e adotei SQLite para facilitar a demonstração local. Reimplementei os fluxos dos clientes web e mobile com uma nova interface e adaptei os dois ao contrato em português da API.
+- Schedule a task and filter the list by **Hoje** (today), **Amanhã** (tomorrow) or **Todas** (all). Each view includes completed tasks.
+- Rename a task, mark it complete or reopen it. Refresh the list to see edits from another device.
+- Use the shared local account or [configure Firebase](#optional-authentication) for separate accounts.
 
-| Curso no balta.io | Código do curso | O que usei nesta versão |
-| --- | --- | --- |
-| [API com ASP.NET Core, CQRS e EF Core](https://balta.io/courses/todo-app-api-com-aspnet-core-cqrs-e-ef-core) | [7196](https://github.com/balta-io/7196) | [ASP.NET Core 10 e EF Core](api) com SQLite, separação entre comandos e consultas e filtragem por usuário |
-| [Frontend com Angular 9 e Firebase](https://balta.io/courses/todo-app-frontend-angular-firebase) | [7197](https://github.com/balta-io/7197) | [Angular 21](web) com componentes standalone, signals, HttpClient e Vitest |
-| [Mobile com Flutter, MobX e Firebase](https://balta.io/courses/todo-app-mobile-flutter-mobx-firebase) | [7198](https://github.com/balta-io/7198) | [Flutter e Dart](mobile) com Material, estado local via `setState`, repositório HTTP e testes de widgets |
+<a id="executar-a-demonstração"></a>
 
-Também corrigi dois problemas da primeira versão. Editar o título criava uma segunda tarefa e reabrir uma tarefa a mantinha concluída. Os [testes do handler](api/Todo.Domain.Tests/HandlerTests/AlterarTarefaTests.cs) cobrem essas correções e verificam que um usuário não consegue editar a tarefa de outro.
+## Getting started
 
-## Possíveis melhorias
-
-As propostas abaixo estão em ordem de prioridade.
-
-1. **Testar o login e o isolamento entre contas.** Usar o emulador do Firebase Authentication com duas contas e um banco SQLite temporário. Conferir pela API se cada conta só consegue listar, editar e concluir as próprias tarefas.
-2. **Publicar uma demonstração online.** Oferecer dados de exemplo isolados por visitante e uma forma de reiniciá-los. Manter a conta compartilhada restrita à execução local.
-3. **Sincronizar celular e navegador.** Usar SignalR para refletir as alterações nos dois clientes sem clicar em Atualizar. Recarregar a lista quando a conexão voltar.
-4. **Permitir reagendar tarefas.** Incluir a data na edição e testar os filtros Hoje e Amanhã quando o dispositivo e o servidor estão em fusos diferentes.
-5. **Evoluir o banco com migrações do EF Core.** Substituir `EnsureCreated` por migrações e testar a atualização de uma base SQLite já preenchida, preservando as tarefas existentes.
-
-## Executar a demonstração
-
-Testei o projeto no Linux com .NET SDK 10, Node.js 24, npm 11, Flutter 3.50.4, Dart 3.14.4, Bash e Python 3. Para clonar e iniciar os serviços, use os comandos abaixo.
+I tested the demo on Linux with .NET SDK 10, Node.js 24, npm 11, Flutter 3.50.4, Dart 3.14.4, Bash and Python 3. Leave `Firebase__ProjectId` unset for the demo.
 
 ```bash
 git clone https://github.com/ddcsilva/Curso-Balta-7196.git
@@ -45,63 +28,113 @@ cd Curso-Balta-7196
 ./demo.sh
 ```
 
-O script restaura as dependências, compila os projetos e inicia os serviços. Use Ctrl+C para encerrar.
+The script restores dependencies, builds the projects and starts [Angular](http://127.0.0.1:4297), [Flutter Web](http://127.0.0.1:8098) and the [API](http://127.0.0.1:5196/health). Press Ctrl+C to stop them.
 
-- [Angular](http://127.0.0.1:4297)
-- [Flutter Web](http://127.0.0.1:8098)
-- [Estado da API](http://127.0.0.1:5196/health)
-
-O perfil local usa uma conta compartilhada, aceita conexões de loopback e grava em `api/Todo.Domain.Api/todo.db`. A primeira execução começa com a lista vazia. Os filtros **Hoje**, **Amanhã** e **Todas** incluem as tarefas concluídas. Use o botão de atualizar para buscar mudanças feitas em outro dispositivo.
+The first run starts with an empty list. SQLite saves tasks in `api/Todo.Domain.Api/todo.db` between runs. The demo binds to loopback and shares one account across clients. Keep it local.
 
 ### Android
 
-Com a API em execução e um emulador aberto, use os comandos abaixo na pasta `mobile`. Substitua `ID_DO_EMULADOR` pelo identificador exibido por `flutter devices`.
+With the API running and an Android emulator open, run these commands from the repository root. Replace `EMULATOR_ID` with the ID from `flutter devices`.
 
 ```bash
+cd mobile
 flutter pub get
 flutter devices
-flutter run -d ID_DO_EMULADOR
+flutter run -d EMULATOR_ID
 ```
 
-O endereço padrão no emulador é `http://10.0.2.2:5196`. O comando `flutter build apk --debug` gera o arquivo `build/app/outputs/flutter-apk/app-debug.apk`. Para um aparelho conectado por USB, consulte o [guia mobile](mobile/README.md).
+<img src="docs/android.png" width="270" alt="Flutter on the Android emulator showing the same four tasks as the Angular client">
 
-### Desenvolvimento
+The emulator connects to `http://10.0.2.2:5196` by default. From `mobile`, run `flutter build apk --debug` to generate `build/app/outputs/flutter-apk/app-debug.apk`. See the [mobile guide](mobile/README.md) for a physical device connected over USB.
 
-Abra um terminal para cada módulo e execute a partir da raiz.
+<a id="desenvolvimento"></a>
 
-| Serviço | Comando |
+### Development
+
+To run the services individually, open a separate terminal at the repository root for each one.
+
+| Service | Command |
 | --- | --- |
 | API | `dotnet run --project api/Todo.Domain.Api` |
 | Angular | `cd web && npm ci && npm start` |
 | Flutter Web | `cd mobile && flutter run -d chrome --web-port 8098` |
 
-## Contrato HTTP
+<a id="contrato-http"></a>
 
-As rotas usam o prefixo `/v1/todos`. A API atribui o usuário a partir da sessão. A data representa o dia escolhido, sem conversão de fuso.
+## HTTP API
 
-| Método | Caminho relativo | Corpo ou resultado |
+Check whether the API is running in demo mode.
+
+```bash
+curl http://127.0.0.1:5196/health
+```
+
+```json
+{"status":"ok","demo":true}
+```
+
+The API identifies the user from the session. Both clients send the selected calendar date without a time zone conversion. The server uses its own calendar for the today and tomorrow filters.
+
+| Method | Path | Request body or result |
 | --- | --- | --- |
-| GET | raiz | Todas as tarefas do usuário |
-| GET | `/concluidas` ou `/nao-concluidas` | Filtra pelo estado. Acrescente `/hoje` ou `/amanha` para usar o calendário do servidor |
-| POST | raiz | `{"titulo":"Revisar a API","data":"2026-12-26"}` |
-| PUT | raiz | `{"id":"<uuid>","titulo":"Revisar os testes"}` |
-| PUT | `/marcar-como-concluida` ou `/marcar-como-nao-concluida` | `{"id":"<uuid>"}` |
+| GET | `/v1/todos` | All tasks for the current user |
+| GET | `/v1/todos/concluidas` or `/v1/todos/nao-concluidas` | Completed or open tasks. Append `/hoje` or `/amanha` to filter by day. |
+| POST | `/v1/todos` | `{"titulo":"Revisar a API","data":"2026-12-26"}` |
+| PUT | `/v1/todos` | `{"id":"<uuid>","titulo":"Revisar os testes"}` |
+| PUT | `/v1/todos/marcar-como-concluida` or `/v1/todos/marcar-como-nao-concluida` | `{"id":"<uuid>"}` |
 
-## Testes
+<a id="testes"></a>
 
-O [GitHub Actions](.github/workflows/ci.yml) executa a verificação a cada pull request e a cada envio para a branch `main`. O badge no topo mostra o resultado da `main` e leva ao histórico das execuções.
+## Tests
 
-Execute `./verificar.sh` para compilar a solução e rodar os testes de domínio, componente Angular, widget Flutter e comunicação HTTP. O script também executa a análise estática do Flutter e gera os dois builds web.
+Run `./verificar.sh` from the repository root. It builds the .NET solution, runs domain, Angular component, Flutter widget and HTTP tests, analyzes the Flutter code and builds both web clients.
 
-## Autenticação opcional
+[GitHub Actions](.github/workflows/ci.yml) runs the same checks on pull requests and pushes to `main`. The badge at the top links to the workflow history and shows the status of `main`.
 
-O login com Google via Firebase é opcional no desenvolvimento. Fora do ambiente de desenvolvimento, a API exige o identificador do projeto. A demonstração local não deve ser exposta na rede.
+<a id="autenticação-opcional"></a>
 
-1. Habilite o provedor Google no Firebase Authentication e registre os aplicativos. Autorize o domínio de desenvolvimento usado no navegador.
-2. Inicie a API com `Firebase__ProjectId=seu-projeto dotnet run --project api/Todo.Domain.Api`. A API valida o token do Firebase e usa o identificador do usuário nas consultas.
-3. No Angular, salve a configuração pública do app web do Firebase em `web/public/firebase.json`, em formato JSON, e inicie com `npm start` na pasta `web`.
-4. No Flutter, use `--dart-define-from-file=firebase.local.json` com as chaves `FIREBASE_PROJECT_ID`, `FIREBASE_API_KEY`, `FIREBASE_APP_ID` e `FIREBASE_SENDER_ID` do app da plataforma. No Android, registre a assinatura de depuração e inclua `GOOGLE_SERVER_CLIENT_ID` com o ID OAuth do cliente web.
+## Optional authentication
 
-Os dois arquivos locais de configuração ficam fora do Git. Nunca inclua uma chave de conta de serviço nos clientes.
+Google sign-in through Firebase is optional in development. Outside development, the API requires a Firebase project ID. It validates the Firebase token and scopes queries to the signed-in user.
 
-A validação local cobriu Android, Angular, Flutter Web e a rejeição de requisições sem token no modo Firebase. O login com uma conta real e a compilação iOS permanecem sem validação.
+<details>
+<summary>Configure Firebase for the API, Angular and Flutter</summary>
+
+1. Enable Google in Firebase Authentication, register the apps and authorize the development domain used by the browser.
+2. Start the API with `Firebase__ProjectId=your-project dotnet run --project api/Todo.Domain.Api`.
+3. Save the public Firebase web app configuration as JSON in `web/public/firebase.json`. Run `npm start` from `web`.
+4. In Flutter, pass `--dart-define-from-file=firebase.local.json` with the platform app’s `FIREBASE_PROJECT_ID`, `FIREBASE_API_KEY`, `FIREBASE_APP_ID` and `FIREBASE_SENDER_ID`. For Android, register the debug signing fingerprint and set `GOOGLE_SERVER_CLIENT_ID` to the web client’s OAuth ID.
+
+Git ignores both local configuration files. Never include a service account key in either client.
+
+</details>
+
+I verified Angular, Flutter Web and Android locally and confirmed that the API rejects requests without a token in Firebase mode. I have yet to verify sign-in with a real Google account or build for iOS.
+
+<a id="do-curso-à-versão-de-portfólio"></a>
+
+## Course history
+
+I developed the original API on January 22–23, 2023, during course 7196. The [original API history](https://github.com/ddcsilva/Curso-Balta-7196/commits/3035e3174dfa78e50967393e2f16e699faa26fed/) contains 55 commits from that work. I removed local SQL Server passwords from the configuration files.
+
+I modernized the project in December 2026. The four commits for that work use January 23, 2023 as the course reference date. I migrated the API to .NET 10 and SQLite, redesigned both clients and adapted their workflows to the API’s Portuguese routes and field names.
+
+| balta.io course | Course source | Current implementation |
+| --- | --- | --- |
+| [ASP.NET Core, CQRS and EF Core](https://balta.io/courses/todo-app-api-com-aspnet-core-cqrs-e-ef-core) | [7196](https://github.com/balta-io/7196) | [ASP.NET Core 10 and EF Core](api) with SQLite, separate commands and queries, and per-user filtering |
+| [Angular 9 and Firebase](https://balta.io/courses/todo-app-frontend-angular-firebase) | [7197](https://github.com/balta-io/7197) | [Angular 21](web) with standalone components, signals, HttpClient and Vitest |
+| [Flutter, MobX and Firebase](https://balta.io/courses/todo-app-mobile-flutter-mobx-firebase) | [7198](https://github.com/balta-io/7198) | [Flutter and Dart](mobile) with Material, local state via `setState`, an HTTP repository and widget tests |
+
+I also fixed two bugs. Renaming a task used to create a duplicate, and reopening a task left it marked complete. The [handler tests](api/Todo.Domain.Tests/HandlerTests/AlterarTarefaTests.cs) cover both fixes and check that one user cannot edit another user’s task.
+
+<a id="possíveis-melhorias"></a>
+
+## Roadmap
+
+Proposed improvements in priority order
+
+1. **Test account isolation.** Use the Firebase Authentication emulator, two accounts and a temporary SQLite database to verify that each account can only list, edit and complete its own tasks through the API.
+2. **Publish an online demo.** Give each visitor isolated sample data and a reset option. Keep the shared account local.
+3. **Sync clients with SignalR.** Show changes without a manual refresh and reload the list after reconnecting.
+4. **Support rescheduling.** Make the date editable and test **Hoje** and **Amanhã** when the device and server use different time zones.
+5. **Adopt EF Core migrations.** Replace `EnsureCreated` and test upgrades against an existing SQLite database to ensure saved tasks survive the upgrade.
