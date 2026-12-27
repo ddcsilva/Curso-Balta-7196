@@ -1,5 +1,7 @@
 # Em dia
 
+[![Testes e builds da main](https://github.com/ddcsilva/Curso-Balta-7196/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ddcsilva/Curso-Balta-7196/actions/workflows/ci.yml)
+
 Projeto de portfólio desenvolvido a partir dos cursos **Todo App**, de André Baltieri no balta.io. O [projeto oficial 7199](https://github.com/balta-io/7199) reúne os três cursos de API, web e mobile.
 
 O Em dia é uma agenda de tarefas com dois clientes, Angular e Flutter, que compartilham uma API em ASP.NET Core. Para experimentar, crie uma tarefa no navegador, marque-a como concluída no celular e clique em **Atualizar** no navegador.
@@ -27,12 +29,11 @@ Também corrigi dois problemas da primeira versão. Editar o título criava uma 
 
 As propostas abaixo estão em ordem de prioridade.
 
-1. **Automatizar a verificação no GitHub Actions.** Executar [os testes e builds](verificar.sh) em cada pull request e exibir o resultado no README.
-2. **Testar o login e o isolamento entre contas.** Usar o emulador do Firebase Authentication com duas contas e um banco SQLite temporário. Conferir pela API se cada conta só consegue listar, editar e concluir as próprias tarefas.
-3. **Publicar uma demonstração online.** Oferecer dados de exemplo isolados por visitante e uma forma de reiniciá-los. Manter a conta compartilhada restrita à execução local.
-4. **Sincronizar celular e navegador.** Usar SignalR para refletir as alterações nos dois clientes sem clicar em Atualizar. Recarregar a lista quando a conexão voltar.
-5. **Permitir reagendar tarefas.** Incluir a data na edição e testar os filtros Hoje e Amanhã quando o dispositivo e o servidor estão em fusos diferentes.
-6. **Evoluir o banco com migrações do EF Core.** Substituir `EnsureCreated` por migrações e testar a atualização de uma base SQLite já preenchida, preservando as tarefas existentes.
+1. **Testar o login e o isolamento entre contas.** Usar o emulador do Firebase Authentication com duas contas e um banco SQLite temporário. Conferir pela API se cada conta só consegue listar, editar e concluir as próprias tarefas.
+2. **Publicar uma demonstração online.** Oferecer dados de exemplo isolados por visitante e uma forma de reiniciá-los. Manter a conta compartilhada restrita à execução local.
+3. **Sincronizar celular e navegador.** Usar SignalR para refletir as alterações nos dois clientes sem clicar em Atualizar. Recarregar a lista quando a conexão voltar.
+4. **Permitir reagendar tarefas.** Incluir a data na edição e testar os filtros Hoje e Amanhã quando o dispositivo e o servidor estão em fusos diferentes.
+5. **Evoluir o banco com migrações do EF Core.** Substituir `EnsureCreated` por migrações e testar a atualização de uma base SQLite já preenchida, preservando as tarefas existentes.
 
 ## Executar a demonstração
 
@@ -87,6 +88,8 @@ As rotas usam o prefixo `/v1/todos`. A API atribui o usuário a partir da sessã
 | PUT | `/marcar-como-concluida` ou `/marcar-como-nao-concluida` | `{"id":"<uuid>"}` |
 
 ## Testes
+
+O [GitHub Actions](.github/workflows/ci.yml) executa a verificação a cada pull request e a cada envio para a branch `main`. O badge no topo mostra o resultado da `main` e leva ao histórico das execuções.
 
 Execute `./verificar.sh` para compilar a solução e rodar os testes de domínio, componente Angular, widget Flutter e comunicação HTTP. O script também executa a análise estática do Flutter e gera os dois builds web.
 
