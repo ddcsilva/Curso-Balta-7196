@@ -1,0 +1,123 @@
+<header>
+  <strong><svg lucideListChecks></svg>Em dia</strong>
+  @if (api.demo()) {
+    <small><i></i> Demo local</small>
+  } @else if (api.nome()) {
+    <button (click)="executar(api.sair.bind(api))" [disabled]="ocupado()">
+      {{ api.nome() }} · Sair
+    </button>
+  }
+</header>
+<main>
+  <section class="hero">
+    <div class="paisagem" aria-hidden="true"><b></b><i></i><em></em></div>
+    <div class="data">{{ subtitulo() }}</div>
+    <h1>Minhas tarefas</h1>
+    <div class="resumo">
+      <progress aria-label="Progresso" [value]="feitas()" [max]="visiveis().length || 1"></progress>
+      {{ feitas() }} de {{ visiveis().length }} concluídas
+    </div>
+  </section>
+  @if (erro()) {
+    <p role="alert">{{ erro() }} <button (click)="iniciar()">Tentar novamente</button></p>
+  }
+  @if (api.demo() || api.nome()) {
+    <nav aria-label="Período">
+      @for (nome of filtros; track nome) {
+        <button
+          [attr.aria-pressed]="filtro() === $index"
+          (click)="trocar($index)"
+          [disabled]="ocupado()"
+        >
+          {{ nome }}
+        </button>
+      }
+      <button
+        class="icon"
+        title="Atualizar"
+        aria-label="Atualizar"
+        (click)="executar()"
+        [disabled]="ocupado()"
+      >
+        <svg lucideRefreshCw></svg>
+      </button>
+    </nav>
+    <form (ngSubmit)="salvar()">
+      <input
+        #campo
+        type="text"
+        aria-label="Título"
+        name="titulo"
+        placeholder="O que precisa fazer?"
+        [(ngModel)]="titulo"
+        maxlength="160"
+        required
+        [disabled]="ocupado()"
+        (keydown.escape)="cancelar()"
+      />
+      @if (!edicao) {
+        <input
+          type="date"
+          aria-label="Data"
+          name="data"
+          [(ngModel)]="data"
+          required
+          max="9999-12-31"
+          [disabled]="ocupado()"
+        />
+      } @else {
+        <button type="button" aria-label="Cancelar" (click)="cancelar()" class="icon">
+          <svg lucideX></svg>
+        </button>
+      }
+      <button class="primary" [disabled]="ocupado() || titulo.trim().length < 3 || !data">
+        @if (edicao) {
+          <svg lucideCheck></svg> Salvar
+        } @else {
+          <svg lucidePlus></svg> Adicionar
+        }
+      </button>
+    </form>
+    @if (titulo && titulo.trim().length < 3) {
+      <p>Use pelo menos 3 caracteres no título.</p>
+    }
+    <ul aria-live="polite" [attr.aria-busy]="ocupado()">
+      @for (t of visiveis(); track t.id) {
+        <li [class.feita]="t.concluido">
+          <button
+            class="toggle"
+            [attr.aria-label]="(t.concluido ? 'Reabrir ' : 'Concluir ') + t.titulo"
+            [disabled]="ocupado()"
+            (click)="executar(api.alternar.bind(api, t))"
+          >
+            <span>
+              @if (t.concluido) {
+                <svg lucideCheck></svg>
+              }</span
+            >{{ t.titulo }}
+          </button>
+          <time [attr.datetime]="t.data"
+            ><svg lucideCalendarDays></svg
+            >{{ t.data.slice(0, 10).split('-').reverse().join('/') }}</time
+          >
+          <button
+            class="icon"
+            [attr.aria-label]="'Editar ' + t.titulo"
+            [disabled]="ocupado()"
+            (click)="editar(t)"
+          >
+            <svg lucidePencil></svg>
+          </button>
+        </li>
+      } @empty {
+        @if (!erro()) {
+          <li class="empty">{{ ocupado() ? 'Carregando…' : 'Nenhuma tarefa neste período.' }}</li>
+        }
+      }
+    </ul>
+  } @else if (pronto()) {
+    <button class="primary login" [disabled]="ocupado()" (click)="executar(api.entrar.bind(api))">
+      Entrar com Google
+    </button>
+  }
+</main>

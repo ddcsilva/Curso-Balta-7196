@@ -1,0 +1,4 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Apenas o APK de depuração usa HTTP local. -->
+    <application android:usesCleartextTraffic="true"/>
+</manifest>
