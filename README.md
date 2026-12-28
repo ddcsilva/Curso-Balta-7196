@@ -1,12 +1,16 @@
 # Em dia
 
-[![Tests and builds on main](https://github.com/ddcsilva/Curso-Balta-7196/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ddcsilva/Curso-Balta-7196/actions/workflows/ci.yml)
+[![Tests and builds on main](https://github.com/ddcsilva/em-dia/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ddcsilva/em-dia/actions/workflows/ci.yml)
+![ASP.NET Core 10](https://img.shields.io/badge/ASP.NET%20Core%2010-57606A?style=flat)
+![Angular 21](https://img.shields.io/badge/Angular%2021-57606A?style=flat)
+![Flutter](https://img.shields.io/badge/Flutter-57606A?style=flat)
+![SQLite](https://img.shields.io/badge/SQLite-57606A?style=flat)
 
 Em dia is a task planner for the browser and Android. Create a task in Angular, mark it complete in Flutter, then click **Atualizar** in the browser to see the change. Both clients use the same ASP.NET Core API.
 
-I built this project from André Baltieri’s [Todo App courses on balta.io](https://github.com/balta-io/7199). The local demo uses SQLite so you can try both clients without setting up SQL Server or a Firebase account.
+I adapted André Baltieri’s [Todo App courses on balta.io](https://github.com/balta-io/7199) for this project. See the [course history](#course-history). The local demo uses SQLite so you can try both clients without setting up SQL Server or a Firebase account.
 
-[Getting started](#getting-started) · [Android](#android) · [HTTP API](#http-api) · [Tests](#tests) · [Course history](#course-history) · [Roadmap](#roadmap)
+[Getting started](#getting-started) · [Usage](#usage) · [HTTP API](#http-api) · [Tests](#tests) · [Português](README.pt-BR.md)
 
 ![Angular task list with two of four tasks complete and a form for adding a task](docs/angular.png)
 
@@ -16,6 +20,14 @@ I built this project from André Baltieri’s [Todo App courses on balta.io](htt
 - Rename a task, mark it complete or reopen it. Refresh the list to see edits from another device.
 - Use the shared local account or [configure Firebase](#optional-authentication) for separate accounts.
 
+## Tech stack
+
+| Component | Technology | Role |
+| --- | --- | --- |
+| [API](api) | ASP.NET Core 10, EF Core and SQLite | Stores tasks and filters them by user and date |
+| [Web](web) | Angular 21 and TypeScript | Displays the daily list and handles edits in the browser |
+| [Android and web](mobile) | Flutter and Dart | Lets users manage the same tasks on a phone or in a second browser tab |
+
 <a id="executar-a-demonstração"></a>
 
 ## Getting started
@@ -23,8 +35,8 @@ I built this project from André Baltieri’s [Todo App courses on balta.io](htt
 I tested the demo on Linux with .NET SDK 10, Node.js 24, npm 11, Flutter 3.50.4, Dart 3.14.4, Bash and Python 3. Leave `Firebase__ProjectId` unset for the demo.
 
 ```bash
-git clone https://github.com/ddcsilva/Curso-Balta-7196.git
-cd Curso-Balta-7196
+git clone https://github.com/ddcsilva/em-dia.git
+cd em-dia
 ./demo.sh
 ```
 
@@ -59,6 +71,14 @@ To run the services individually, open a separate terminal at the repository roo
 | Angular | `cd web && npm ci && npm start` |
 | Flutter Web | `cd mobile && flutter run -d chrome --web-port 8098` |
 
+## Usage
+
+1. Open Angular and Flutter Web side by side. In Angular, add **Revisar a API** with today's date.
+2. Refresh the Flutter list and mark the task complete. In Angular, select **Atualizar** and check that the same task is now complete.
+3. Reopen the task in Angular. After refreshing Flutter, you should see one open task with the original title.
+
+You can also run this example with the [Android emulator](#android).
+
 <a id="contrato-http"></a>
 
 ## HTTP API
@@ -73,7 +93,7 @@ curl http://127.0.0.1:5196/health
 {"status":"ok","demo":true}
 ```
 
-The API identifies the user from the session. Both clients send the selected calendar date without a time zone conversion. The server uses its own calendar for the today and tomorrow filters.
+The API identifies the user from the session. The examples use the same Portuguese field names as both clients.
 
 | Method | Path | Request body or result |
 | --- | --- | --- |
@@ -82,6 +102,12 @@ The API identifies the user from the session. Both clients send the selected cal
 | POST | `/v1/todos` | `{"titulo":"Revisar a API","data":"2026-12-26"}` |
 | PUT | `/v1/todos` | `{"id":"<uuid>","titulo":"Revisar os testes"}` |
 | PUT | `/v1/todos/marcar-como-concluida` or `/v1/todos/marcar-como-nao-concluida` | `{"id":"<uuid>"}` |
+
+## Technical decisions
+
+**Keep the selected date.** Both clients send the calendar date without converting it to UTC. This keeps a task on the day the user chose. The [API](api/Todo.Domain.Api/Controllers/TodoController.cs) uses the server’s calendar for **Hoje** and **Amanhã**, so those filters may differ from the device’s local day around midnight.
+
+**Share the list through the API.** Angular and Flutter read from the same database through HTTP. After editing on another device, refresh the list to see the change. Live updates are on the [roadmap](#roadmap).
 
 <a id="testes"></a>
 
@@ -115,7 +141,7 @@ I verified Angular, Flutter Web and Android locally and confirmed that the API r
 
 ## Course history
 
-I developed the original API on January 22–23, 2023, during course 7196. The [original API history](https://github.com/ddcsilva/Curso-Balta-7196/commits/3035e3174dfa78e50967393e2f16e699faa26fed/) contains 55 commits from that work. I removed local SQL Server passwords from the configuration files.
+I developed the original API on January 22–23, 2023, during course 7196. The [original API history](https://github.com/ddcsilva/em-dia/commits/3035e3174dfa78e50967393e2f16e699faa26fed/) contains 55 commits from that work. I removed local SQL Server passwords from the configuration files.
 
 I modernized the project in December 2026. The four commits for that work use January 23, 2023 as the course reference date. I migrated the API to .NET 10 and SQLite, redesigned both clients and adapted their workflows to the API’s Portuguese routes and field names.
 
